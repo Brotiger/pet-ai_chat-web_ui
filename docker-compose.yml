@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     volumes:
       - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
     deploy:
       resources:
         reservations:
@@ -16,9 +18,10 @@ services:
     container_name: open-webui
     restart: unless-stopped
     ports:
-      - "3000:8080"
+      - "8080:8080"
     volumes:
       - open-webui:/app/backend/data
+      - ./uploads:/app/backend/data/uploads
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
     deploy:
@@ -27,6 +30,26 @@ services:
           devices:
             - capabilities: [gpu] 
 
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:latest-cuda-12.6.3
+    container_name: speaches
+    restart: unless-stopped
+    build:
+      args:
+        BASE_IMAGE: nvidia/cuda:12.9.0-cudnn-runtime-ubuntu24.04
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
 volumes:
   ollama:
   open-webui:
+  hf-hub-cache:
